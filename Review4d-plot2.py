@@ -14,7 +14,7 @@ csv_files = {
     ),
     4: Path(
         "output_Review4d/"
-        "splash_statistics_width_4d.csv"
+        "splash_statistics_width_4d_attempt.csv"
     ),
 }
 
@@ -35,7 +35,15 @@ for width, filename in csv_files.items():
 
     df = pd.read_csv(filename)
 
-    # Ensure that the width is identified correctly
+    # Remove whitespace and accidental backslashes
+    # from column names.
+    df.columns = (
+        df.columns.astype(str)
+        .str.replace("\\", "", regex=False)
+        .str.strip()
+    )
+
+    # Ensure that the width is identified correctly.
     df["width_d"] = width
 
     data_frames.append(df)
@@ -55,7 +63,7 @@ data["quantity"] = (
     .str.strip()
 )
 
-# Allow for possible alternative spellings in the CSV files
+# Allow for possible alternative spellings.
 data["quantity"] = data["quantity"].replace({
     "PR": "Pr",
     "pr": "Pr",
@@ -112,15 +120,21 @@ print(common_moisture)
 
 
 # ============================================================
-# Calculate sample-count-weighted means and pooled std values
+# 5. Calculate weighted means and standard errors
 # ============================================================
 summary_rows = []
 
 group_columns = [
     "width_d",
     "moisture_pct",
-    "quantity"
+    "quantity",
 ]
+
+# Quantities plotted without error bars.
+quantities_without_error = {
+    "Pr",
+    "N_E",
+}
 
 for group_values, group in data.groupby(group_columns):
     width, moisture, quantity = group_values
@@ -129,7 +143,9 @@ for group_values, group in data.groupby(group_columns):
     stds = group["std"].to_numpy(dtype=float)
     counts = group["sample_count"].to_numpy(dtype=float)
 
-    # Retain bins with a valid mean and positive sample count
+    # Retain bins with a valid mean and positive count.
+    # A valid std is not required here, so Pr and N_E
+    # are retained.
     valid = (
         np.isfinite(means)
         & np.isfinite(counts)
@@ -145,18 +161,57 @@ for group_values, group in data.groupby(group_columns):
 
     total_count = np.sum(counts)
 
-    # Sample-count-weighted mean
+    # Sample-count-weighted mean using all valid bins.
     weighted_mean = np.sum(
         counts * means
     ) / total_count
+
+    # Do not calculate uncertainties for Pr and N_E.
+    if quantity in quantities_without_error:
+        pooled_std = np.nan
+        stderr = np.nan
+
+    # Calculate pooled std and stderr for other quantities.
+    elif np.all(np.isfinite(stds)) and total_count > 1:
+        # Within-bin variation.
+        within_bin_ss = np.sum(
+            np.maximum(counts - 1, 0) * stds**2
+        )
+
+        # Variation among the speed-bin means.
+        between_bin_ss = np.sum(
+            counts * (means - weighted_mean)**2
+        )
+
+        pooled_variance = (
+            within_bin_ss + between_bin_ss
+        ) / (total_count - 1)
+
+        pooled_std = np.sqrt(pooled_variance)
+        stderr = pooled_std / np.sqrt(total_count)
+
+    else:
+        # The weighted mean remains available, but no
+        # uncertainty is reported if a required std is missing.
+        pooled_std = np.nan
+        stderr = np.nan
+
+        print(
+            f"Warning: standard error not calculated for "
+            f"{quantity}, width={width}d, "
+            f"Omega={moisture}% because one or more "
+            f"bin-level std values are missing."
+        )
 
     summary_rows.append({
         "width_d": width,
         "moisture_pct": moisture,
         "quantity": quantity,
         "mean": weighted_mean,
+        "std": pooled_std,
+        "stderr": stderr,
         "sample_count": total_count,
-        "number_of_bins": means.size
+        "number_of_bins": means.size,
     })
 
 
@@ -168,6 +223,7 @@ summary = summary.sort_values(
 
 print("\nSample-count-weighted statistics:")
 print(summary)
+
 
 # ============================================================
 # 6. Figure settings
@@ -196,14 +252,13 @@ ylabels = {
     ),
 }
 
-# Limits selected from the current results
 ylimits = {
-    "e": (0.0, 1),
-    "theta_re": (10, 30),
-    "Pr": (0,1),
-    "N_E": (0,1),
-    "U_E": (0, 15),
-    "theta_E": (15, 30),
+    "e": (0.5, 0.8),
+    "theta_re": (15, 30),
+    "Pr": (0.2, 0.6),
+    "N_E": (0.4, 0.8),
+    "U_E": (3, 15),
+    "theta_E": (18, 30),
 }
 
 styles = {
@@ -225,7 +280,7 @@ styles = {
 
 panel_labels = [
     "(a)", "(b)", "(c)",
-    "(d)", "(e)", "(f)"
+    "(d)", "(e)", "(f)",
 ]
 
 
@@ -278,28 +333,48 @@ for ax, quantity, panel_label in zip(
 
         style = styles[width]
 
-        # Always plot the mean values
-        ax.plot(
-            x,
-            y,
-            color=style["color"],
-            marker=style["marker"],
-            linestyle=style["linestyle"],
-            markerfacecolor=(
-                style["markerfacecolor"]
-            ),
-            markeredgecolor=style["color"],
-            markeredgewidth=1.2,
-            linewidth=1.5,
-            markersize=6,
-            label=style["label"],
-            zorder=3,
-        )
+        common_plot_settings = {
+            "color": style["color"],
+            "marker": style["marker"],
+            "linestyle": style["linestyle"],
+            "markerfacecolor": style["markerfacecolor"],
+            "markeredgecolor": style["color"],
+            "markeredgewidth": 1.2,
+            "linewidth": 1.5,
+            "markersize": 6,
+            "label": style["label"],
+            "zorder": 3,
+        }
+
+        if quantity in quantities_without_error:
+            # Plot Pr and N_E without error bars.
+            ax.plot(
+                x,
+                y,
+                **common_plot_settings
+            )
+
+        else:
+            # Plot the remaining quantities with standard errors.
+            yerr = subset[
+                "stderr"
+            ].to_numpy(dtype=float)
+
+            ax.errorbar(
+                x,
+                y,
+                yerr=yerr,
+                capsize=4,
+                capthick=1.2,
+                elinewidth=1.2,
+                **common_plot_settings
+            )
 
     ax.set_xlabel(
         r"$\Omega$ [$\%$]",
         fontsize=13
     )
+
     ax.set_ylabel(
         ylabels[quantity],
         fontsize=13
