@@ -365,154 +365,154 @@ plt.ylabel(r'$\theta_\mathrm{E}$ [$^\circ$]', fontsize=14)
 plt.text(0.03, 0.93, '(f)', transform=plt.gca().transAxes, fontsize=16, fontweight='bold')
 plt.tight_layout()
 
-# # ============================================================
-# # Save binned splash statistics for domain-width comparison
-# # ============================================================
-# from pathlib import Path
-# import pandas as pd
+# ============================================================
+# Save binned splash statistics for domain-width comparison
+# ============================================================
+from pathlib import Path
+import pandas as pd
 
-# output_dir = Path("output_Review4d")
-# output_dir.mkdir(parents=True, exist_ok=True)
+output_dir = Path("output_Review4d")
+output_dir.mkdir(parents=True, exist_ok=True)
 
-# summary_rows = []
+summary_rows = []
 
-# def add_statistics(
-#     quantity,
-#     moisture,
-#     speed,
-#     mean,
-#     std=None,
-#     sample_count=None
-# ):
-#     speed = np.asarray(speed, dtype=float).ravel()
-#     mean = np.asarray(mean, dtype=float).ravel()
+def add_statistics(
+    quantity,
+    moisture,
+    speed,
+    mean,
+    std=None,
+    sample_count=None
+):
+    speed = np.asarray(speed, dtype=float).ravel()
+    mean = np.asarray(mean, dtype=float).ravel()
 
-#     if std is None:
-#         std = np.full(mean.size, np.nan)
-#     else:
-#         std = np.asarray(std, dtype=float).ravel()
+    if std is None:
+        std = np.full(mean.size, np.nan)
+    else:
+        std = np.asarray(std, dtype=float).ravel()
 
-#     if sample_count is None:
-#         sample_count = np.full(mean.size, np.nan)
-#     else:
-#         sample_count = np.asarray(
-#             sample_count, dtype=float
-#         ).ravel()
+    if sample_count is None:
+        sample_count = np.full(mean.size, np.nan)
+    else:
+        sample_count = np.asarray(
+            sample_count, dtype=float
+        ).ravel()
 
-#     if not (
-#         speed.size == mean.size
-#         == std.size
-#         == sample_count.size
-#     ):
-#         raise ValueError(
-#             f"Inconsistent array lengths for {quantity}, "
-#             f"Omega={moisture}%: "
-#             f"speed={speed.size}, mean={mean.size}, "
-#             f"std={std.size}, N={sample_count.size}"
-#         )
+    if not (
+        speed.size == mean.size
+        == std.size
+        == sample_count.size
+    ):
+        raise ValueError(
+            f"Inconsistent array lengths for {quantity}, "
+            f"Omega={moisture}%: "
+            f"speed={speed.size}, mean={mean.size}, "
+            f"std={std.size}, N={sample_count.size}"
+        )
 
-#     for u, value, stdvalue, n_value in zip(
-#         speed, mean, std, sample_count
-#     ):
-#         if np.isfinite(u) and np.isfinite(value):
-#             summary_rows.append({
-#                 "width_d": domain_width_d,
-#                 "moisture_pct": moisture,
-#                 "quantity": quantity,
-#                 "speed_normalized": u,
-#                 "mean": value,
-#                 "std": stdvalue,
-#                 "sample_count": n_value
-#             })
-
-
-# for i, moisture in enumerate(Omega):
-#     # 1. Restitution coefficient
-#     add_statistics(
-#         quantity="e",
-#         moisture=moisture,
-#         speed=np.asarray(Uimplot_Omega[i]) / constant,
-#         mean=CORmean_Omega[i],
-#         std=CORstd_Omega[i],
-#         sample_count=N_COR_Omega[i]
-#     )
-
-#     # 2. Rebound angle
-#     add_statistics(
-#         quantity="theta_re",
-#         moisture=moisture,
-#         speed=np.asarray(Uimplot_Omega[i]) / constant,
-#         mean=Thetaremean_Omega[i],
-#         std=Thetarestd_Omega[i],
-#         sample_count=N_COR_Omega[i]
-#     )
-
-#     # 3. Rebound probability
-#     pr = np.asarray(Pr_Omega[i], dtype=float)
-#     n_pr = np.asarray(N_Princ[i], dtype=float)
-
-#     # # Binomial standard error
-#     # pr_stderr = np.full(pr.shape, np.nan)
-#     # valid = n_pr > 0
-#     # pr_stderr[valid] = np.sqrt(
-#     #     pr[valid] * (1.0 - pr[valid]) / n_pr[valid]
-#     # )
-
-#     add_statistics(
-#         quantity="Pr",
-#         moisture=moisture,
-#         speed=np.asarray(Uplot_Omega[i]) / constant,
-#         mean=pr,
-#         std=None,
-#         sample_count=n_pr
-#     )
-
-#     # 4. Mean ejection number
-#     # Replace stderr=None with NE_stderr_Omega[i] if it is
-#     # calculated elsewhere in the complete script.
-#     add_statistics(
-#         quantity="N_E",
-#         moisture=moisture,
-#         speed=np.asarray(Uplot_NE_Omega[i]) / constant,
-#         mean=NE_mean_Omega[i],
-#         std=None,
-#         sample_count=N_Einc[i]
-#     )
-
-#     # 5. Mean normalized ejection speed
-#     add_statistics(
-#         quantity="U_E",
-#         moisture=moisture,
-#         speed=np.asarray(Uplot_NE_Omega[i]) / constant,
-#         mean=np.asarray(UE_mean_Omega[i]) / constant,
-#         std=np.asarray(UE_std_Omega[i]) / constant,
-#         sample_count=N_Einbin[i]
-#     )
-
-#     # 6. Mean ejection angle
-#     add_statistics(
-#         quantity="theta_E",
-#         moisture=moisture,
-#         speed=np.asarray(Uplot_NE_Omega[i]) / constant,
-#         mean=ThetaE_mean_Omega[i],
-#         std=ThetaE_std_Omega[i],
-#         sample_count=N_Einbin[i]
-#     )
+    for u, value, stdvalue, n_value in zip(
+        speed, mean, std, sample_count
+    ):
+        if np.isfinite(u) and np.isfinite(value):
+            summary_rows.append({
+                "width_d": domain_width_d,
+                "moisture_pct": moisture,
+                "quantity": quantity,
+                "speed_normalized": u,
+                "mean": value,
+                "std": stdvalue,
+                "sample_count": n_value
+            })
 
 
-# summary_df = pd.DataFrame(summary_rows)
+for i, moisture in enumerate(Omega):
+    # 1. Restitution coefficient
+    add_statistics(
+        quantity="e",
+        moisture=moisture,
+        speed=np.asarray(Uimplot_Omega[i]) / constant,
+        mean=CORmean_Omega[i],
+        std=CORstd_Omega[i],
+        sample_count=N_COR_Omega[i]
+    )
 
-# output_file = (
-#     output_dir
-#     / f"splash_statistics_width_{domain_width_d}d_attempt.csv"
-# )
+    # 2. Rebound angle
+    add_statistics(
+        quantity="theta_re",
+        moisture=moisture,
+        speed=np.asarray(Uimplot_Omega[i]) / constant,
+        mean=Thetaremean_Omega[i],
+        std=Thetarestd_Omega[i],
+        sample_count=N_COR_Omega[i]
+    )
 
-# summary_df.to_csv(output_file, index=False)
+    # 3. Rebound probability
+    pr = np.asarray(Pr_Omega[i], dtype=float)
+    n_pr = np.asarray(N_Princ[i], dtype=float)
 
-# print(f"Saved {len(summary_df)} rows to {output_file}")
-# print(summary_df.groupby(
-#     ["quantity", "moisture_pct"]
-# ).size())
+    # # Binomial standard error
+    # pr_stderr = np.full(pr.shape, np.nan)
+    # valid = n_pr > 0
+    # pr_stderr[valid] = np.sqrt(
+    #     pr[valid] * (1.0 - pr[valid]) / n_pr[valid]
+    # )
+
+    add_statistics(
+        quantity="Pr",
+        moisture=moisture,
+        speed=np.asarray(Uplot_Omega[i]) / constant,
+        mean=pr,
+        std=None,
+        sample_count=n_pr
+    )
+
+    # 4. Mean ejection number
+    # Replace stderr=None with NE_stderr_Omega[i] if it is
+    # calculated elsewhere in the complete script.
+    add_statistics(
+        quantity="N_E",
+        moisture=moisture,
+        speed=np.asarray(Uplot_NE_Omega[i]) / constant,
+        mean=NE_mean_Omega[i],
+        std=None,
+        sample_count=N_Einc[i]
+    )
+
+    # 5. Mean normalized ejection speed
+    add_statistics(
+        quantity="U_E",
+        moisture=moisture,
+        speed=np.asarray(Uplot_NE_Omega[i]) / constant,
+        mean=np.asarray(UE_mean_Omega[i]) / constant,
+        std=np.asarray(UE_std_Omega[i]) / constant,
+        sample_count=N_Einbin[i]
+    )
+
+    # 6. Mean ejection angle
+    add_statistics(
+        quantity="theta_E",
+        moisture=moisture,
+        speed=np.asarray(Uplot_NE_Omega[i]) / constant,
+        mean=ThetaE_mean_Omega[i],
+        std=ThetaE_std_Omega[i],
+        sample_count=N_Einbin[i]
+    )
+
+
+summary_df = pd.DataFrame(summary_rows)
+
+output_file = (
+    output_dir
+    / f"splash_statistics_width_{domain_width_d}d_attempt2.csv"
+)
+
+summary_df.to_csv(output_file, index=False)
+
+print(f"Saved {len(summary_df)} rows to {output_file}")
+print(summary_df.groupby(
+    ["quantity", "moisture_pct"]
+).size())
 
 
 
