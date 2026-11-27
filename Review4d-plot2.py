@@ -14,7 +14,7 @@ csv_files = {
     ),
     4: Path(
         "output_Review4d/"
-        "splash_statistics_width_4d_attempt.csv"
+        "splash_statistics_width_4d_attempt2.csv"
     ),
 }
 
