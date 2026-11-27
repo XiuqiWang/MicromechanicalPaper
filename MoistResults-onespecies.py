@@ -69,13 +69,13 @@ for i in range(25):
     ParticleID=np.linspace(id_start,num_p-1,num_p-id_start)
     ParticleID_int = ParticleID.astype(int)
     #cal erosion and deposition properties for each Omega
-    EDindices[i], ME[i], MD[i], VExz_mean_t[i], VDxz_mean_t[i], D_vector_t[i], E_vector_t[i], _=module.store_particle_id_data(data,ParticleID_int,coe_h,dt,N_inter,D)
+    EDindices[i], ME[i], MD[i], VExz_mean_t[i], VDxz_mean_t[i], D_vector_t[i], E_vector_t[i], _=module.store_particle_id_data(data,ParticleID_int,coe_h,dt,N_inter,D, 2)
     #cal rebound properties for each Omega
     ParticleID_sal=np.linspace(id_start,num_p-1,num_p-id_start)
     ParticleID_salint = ParticleID_sal.astype(int)
     X[i] = np.array([[time_step['Position'][i][0] for i in ParticleID_salint] for time_step in data])
     Z[i] = np.array([[time_step['Position'][i][2] for i in ParticleID_salint] for time_step in data])
-    Par[i], VZ[i], exz_mean_t[i], ez_mean_t[i], VIM_mean_t[i], ThetaIM_mean_t[i], RIM[i], exz_vector_t[i], IM_vector_t[i]=module.store_sal_id_data(data,ParticleID_salint, coe_sal_h, dt, N_inter, D)
+    Par[i], VZ[i], exz_mean_t[i], ez_mean_t[i], VIM_mean_t[i], ThetaIM_mean_t[i], RIM[i], exz_vector_t[i], IM_vector_t[i]=module.store_sal_id_data(data,ParticleID_salint, coe_sal_h, dt, N_inter, D, 2)
     
 exz_all,Vim_all,VD_all,ThetaD_all,Theta_all,Thetare_all,impact_list,impact_deposition_list,ejection_list = defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list),defaultdict(list)
 Vre_all, Vsal_all = defaultdict(list), defaultdict(list)
@@ -1810,62 +1810,62 @@ plt.tight_layout()
 # plt.tight_layout()
 # plt.show()
 
-# # #trajectory and vertical velocity
-# id_p = 2700
-# plt.figure(figsize=(10,8))
-# plt.subplot(2,1,1)
-# plt.plot(t_ver, Z[20][:,id_p]/D, linestyle='-', marker='.', color='k', markersize=3, linewidth=1)
-# plt.plot(t_ver[EDindices[20][id_p][0]], Z[20][EDindices[20][id_p][0],id_p]/D, 'ob', label='Ejections', markerfacecolor='none')
-# plt.plot(t_ver[EDindices[20][id_p][1]], Z[20][EDindices[20][id_p][1],id_p]/D, 'vb', label='Depositions', markerfacecolor='none')
-# legend_added = False
-# for t in t_ver[EDindices[20][id_p][0]]:
-#     if not legend_added:
-#         plt.axvline(x=t, color='k', linestyle='--', linewidth=1, label='Mobile intervals (start)')
-#         legend_added = True  # Set flag to True after first legend entry
-#     else:
-#         plt.axvline(x=t, color='k', linestyle='--', linewidth=1)
-# legend_added = False
-# for t in t_ver[EDindices[20][id_p][1]]:
-#     if not legend_added:
-#         plt.axvline(x=t, color='k', linestyle=':', linewidth=1, label='Mobile intervals (end)')
-#         legend_added = True  # Set flag to True after first legend entry
-#     else:
-#         plt.axvline(x=t, color='k', linestyle=':', linewidth=1)
-# plt.plot(t_ver[Par[20][id_p][2][:,0]], Z[20][Par[20][id_p][2][:,0],id_p]/D, 'Dr', label='Impacts', markerfacecolor='none')
-# plt.plot(t_ver[Par[20][id_p][2][:,1]], Z[20][Par[20][id_p][2][:,1],id_p]/D, 'sr', label='Rebounds', markerfacecolor='none')
-# index_example2 = np.where(t_ver == 1.54)[0][0]
-# plt.axvline(t_ver[139],color='c', linestyle='-', label='An example cross-zero interval')
-# plt.axvline(t_ver[index_example2],color='c', linestyle='-')
-# plt.xlabel(r'$t$ [s]', fontsize=14)
-# plt.ylabel(r'$Z_\mathrm{p}/d$ [-]',fontsize=14)
-# plt.xlim(0,5)
-# plt.text(0.02, 0.92, '(a)', transform=plt.gca().transAxes, fontsize=16, fontweight='bold')
-# plt.legend(fontsize=10)
-# plt.subplot(2,1,2)
-# plt.plot(t_ver, VZ[20][id_p], linestyle='-', marker='.', color='k', markersize=3, linewidth=1)
-# plt.plot(t_ver[Par[20][id_p][2][:, 0]], VZ[20][id_p][Par[20][id_p][2][:, 0]], 'Dr', label='Impacts',markerfacecolor='none')
-# plt.plot(t_ver[Par[20][id_p][2][:, 1]], VZ[20][id_p][Par[20][id_p][2][:, 1]], 'sr', label='Rebounds',markerfacecolor='none')
-# index_example2 = np.where(t_ver == 1.54)[0][0]
-# plt.axvline(t_ver[139],color='c', linestyle='-')
-# plt.axvline(t_ver[index_example2],color='c', linestyle='-')
-# legend_added = False
-# for t in t_ver[EDindices[20][id_p][0]]:
-#     if not legend_added:
-#         plt.axvline(x=t, color='k', linestyle='--', linewidth=1, label='Mobile intervals (start)')
-#         legend_added = True  # Set flag to True after first legend entry
-#     else:
-#         plt.axvline(x=t, color='k', linestyle='--', linewidth=1)
-# legend_added = False
-# for t in t_ver[EDindices[20][id_p][1]]:
-#     if not legend_added:
-#         plt.axvline(x=t, color='k', linestyle=':', linewidth=1, label='Mobile intervals (end)')
-#         legend_added = True  # Set flag to True after first legend entry
-#     else:
-#         plt.axvline(x=t, color='k', linestyle=':', linewidth=1)  
-# plt.axhline(0, color='grey', linestyle='-', linewidth=0.5)
-# plt.xlabel(r'$t$ [s]',fontsize=14)
-# plt.ylabel(r'$U_\mathrm{z}$ [m/s]',fontsize=14)
-# plt.xlim(0,5)
-# plt.text(0.02, 0.92, '(b)', transform=plt.gca().transAxes, fontsize=16, fontweight='bold')
-# plt.tight_layout()
-# plt.show()
+# #trajectory and vertical velocity
+id_p = 2700
+plt.figure(figsize=(10,8))
+plt.subplot(2,1,1)
+plt.plot(t_ver, Z[20][:,id_p]/D, linestyle='-', marker='.', color='k', markersize=3, linewidth=1)
+plt.plot(t_ver[EDindices[20][id_p][0]], Z[20][EDindices[20][id_p][0],id_p]/D, 'ob', label='Ejections', markerfacecolor='none')
+plt.plot(t_ver[EDindices[20][id_p][1]], Z[20][EDindices[20][id_p][1],id_p]/D, 'vb', label='Depositions', markerfacecolor='none')
+legend_added = False
+for t in t_ver[EDindices[20][id_p][0]]:
+    if not legend_added:
+        plt.axvline(x=t, color='k', linestyle='--', linewidth=1, label='Mobile intervals (start)')
+        legend_added = True  # Set flag to True after first legend entry
+    else:
+        plt.axvline(x=t, color='k', linestyle='--', linewidth=1)
+legend_added = False
+for t in t_ver[EDindices[20][id_p][1]]:
+    if not legend_added:
+        plt.axvline(x=t, color='k', linestyle=':', linewidth=1, label='Mobile intervals (end)')
+        legend_added = True  # Set flag to True after first legend entry
+    else:
+        plt.axvline(x=t, color='k', linestyle=':', linewidth=1)
+plt.plot(t_ver[Par[20][id_p][2][:,0]], Z[20][Par[20][id_p][2][:,0],id_p]/D, 'Dr', label='Impacts', markerfacecolor='none')
+plt.plot(t_ver[Par[20][id_p][2][:,1]], Z[20][Par[20][id_p][2][:,1],id_p]/D, 'sr', label='Rebounds', markerfacecolor='none')
+index_example2 = np.where(t_ver == 1.54)[0][0]
+plt.axvline(t_ver[139],color='c', linestyle='-', label='An example collision episode interval')
+plt.axvline(t_ver[index_example2],color='c', linestyle='-')
+plt.xlabel(r'$t$ [s]', fontsize=14)
+plt.ylabel(r'$Z_\mathrm{p}/d$ [-]',fontsize=14)
+plt.xlim(0,5)
+plt.text(0.02, 0.92, '(a)', transform=plt.gca().transAxes, fontsize=16, fontweight='bold')
+plt.legend(fontsize=10)
+plt.subplot(2,1,2)
+plt.plot(t_ver, VZ[20][id_p], linestyle='-', marker='.', color='k', markersize=3, linewidth=1)
+plt.plot(t_ver[Par[20][id_p][2][:, 0]], VZ[20][id_p][Par[20][id_p][2][:, 0]], 'Dr', label='Impacts',markerfacecolor='none')
+plt.plot(t_ver[Par[20][id_p][2][:, 1]], VZ[20][id_p][Par[20][id_p][2][:, 1]], 'sr', label='Rebounds',markerfacecolor='none')
+index_example2 = np.where(t_ver == 1.54)[0][0]
+plt.axvline(t_ver[139],color='c', linestyle='-')
+plt.axvline(t_ver[index_example2],color='c', linestyle='-')
+legend_added = False
+for t in t_ver[EDindices[20][id_p][0]]:
+    if not legend_added:
+        plt.axvline(x=t, color='k', linestyle='--', linewidth=1, label='Mobile intervals (start)')
+        legend_added = True  # Set flag to True after first legend entry
+    else:
+        plt.axvline(x=t, color='k', linestyle='--', linewidth=1)
+legend_added = False
+for t in t_ver[EDindices[20][id_p][1]]:
+    if not legend_added:
+        plt.axvline(x=t, color='k', linestyle=':', linewidth=1, label='Mobile intervals (end)')
+        legend_added = True  # Set flag to True after first legend entry
+    else:
+        plt.axvline(x=t, color='k', linestyle=':', linewidth=1)  
+plt.axhline(0, color='grey', linestyle='-', linewidth=0.5)
+plt.xlabel(r'$t$ [s]',fontsize=14)
+plt.ylabel(r'$U_\mathrm{z}$ [m/s]',fontsize=14)
+plt.xlim(0,5)
+plt.text(0.02, 0.92, '(b)', transform=plt.gca().transAxes, fontsize=16, fontweight='bold')
+plt.tight_layout()
+plt.show()
